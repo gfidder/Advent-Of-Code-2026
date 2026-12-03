@@ -1,5 +1,4 @@
 use std::{
-    collections::HashSet,
     fs::File,
     io::{self, BufRead},
     path::Path,
@@ -8,11 +7,9 @@ use std::{
 fn main() {
     let mut a = App::new("day2-1/input_file.txt".into());
     a.parse_file();
-    let (x, y, z) = a.get_largest_ids();
+    let x = a.calculate_total_distance();
 
-    let mult = x * y * z;
-
-    println!("Answer is: {mult}");
+    println!("Answer is: {x}");
 
     println!("Done!");
 }
@@ -20,7 +17,7 @@ fn main() {
 #[derive(Default, Debug)]
 pub struct App {
     path_to_file: String,
-    ids: Vec<i32>,
+    waypoints: Vec<char>,
 }
 
 impl App {
@@ -35,42 +32,125 @@ impl App {
         let lines = self.read_lines(&self.path_to_file).unwrap();
 
         for line in lines.flatten() {
-            let x: i32 = line.trim().parse().unwrap();
-            self.ids.push(x);
+            for ch in line.chars() {
+                self.waypoints.push(ch);
+            }
         }
-
-        self.ids.sort();
     }
 
-    pub fn get_largest_ids(&self) -> (i32, i32, i32) {
-        let mut hashset = HashSet::new();
-        for id in self.ids.iter() {
-            hashset.insert(id);
-        }
+    pub fn calculate_total_distance(&self) -> i32 {
+        let initial_position = 'r';
+        let mut current_position = initial_position;
+        let mut positions_moved = 0;
 
-        let mut hits: Vec<(i32, i32)> = vec![];
-
-        for count_id in hashset.into_iter() {
-            let mut count = 0;
-
-            for id in self.ids.iter() {
-                if id == count_id {
-                    count += 1;
+        for next_waypoint in self.waypoints.iter() {
+            let x = match current_position {
+                'r' => {
+                    if *next_waypoint == 'r' {
+                        positions_moved += 6;
+                    } else if *next_waypoint == 'o' {
+                        positions_moved += 1;
+                    } else if *next_waypoint == 'y' {
+                        positions_moved += 2;
+                    } else if *next_waypoint == 'g' {
+                        positions_moved += 3;
+                    } else if *next_waypoint == 'b' {
+                        positions_moved += 4;
+                    } else if *next_waypoint == 'v' {
+                        positions_moved += 5;
+                    }
+                    *next_waypoint
                 }
-            }
+                'o' => {
+                    if *next_waypoint == 'r' {
+                        positions_moved += 5;
+                    } else if *next_waypoint == 'o' {
+                        positions_moved += 6;
+                    } else if *next_waypoint == 'y' {
+                        positions_moved += 1;
+                    } else if *next_waypoint == 'g' {
+                        positions_moved += 2;
+                    } else if *next_waypoint == 'b' {
+                        positions_moved += 3;
+                    } else if *next_waypoint == 'v' {
+                        positions_moved += 4;
+                    }
+                    *next_waypoint
+                }
+                'y' => {
+                    if *next_waypoint == 'r' {
+                        positions_moved += 4;
+                    } else if *next_waypoint == 'o' {
+                        positions_moved += 5;
+                    } else if *next_waypoint == 'y' {
+                        positions_moved += 6;
+                    } else if *next_waypoint == 'g' {
+                        positions_moved += 1;
+                    } else if *next_waypoint == 'b' {
+                        positions_moved += 2;
+                    } else if *next_waypoint == 'v' {
+                        positions_moved += 3;
+                    }
+                    *next_waypoint
+                }
+                'g' => {
+                    if *next_waypoint == 'r' {
+                        positions_moved += 3;
+                    } else if *next_waypoint == 'o' {
+                        positions_moved += 4;
+                    } else if *next_waypoint == 'y' {
+                        positions_moved += 5;
+                    } else if *next_waypoint == 'g' {
+                        positions_moved += 6;
+                    } else if *next_waypoint == 'b' {
+                        positions_moved += 1;
+                    } else if *next_waypoint == 'v' {
+                        positions_moved += 2;
+                    }
+                    *next_waypoint
+                }
+                'b' => {
+                    if *next_waypoint == 'r' {
+                        positions_moved += 2;
+                    } else if *next_waypoint == 'o' {
+                        positions_moved += 3;
+                    } else if *next_waypoint == 'y' {
+                        positions_moved += 4;
+                    } else if *next_waypoint == 'g' {
+                        positions_moved += 5;
+                    } else if *next_waypoint == 'b' {
+                        positions_moved += 6;
+                    } else if *next_waypoint == 'v' {
+                        positions_moved += 1;
+                    }
+                    *next_waypoint
+                }
+                'v' => {
+                    if *next_waypoint == 'r' {
+                        positions_moved += 1;
+                    } else if *next_waypoint == 'o' {
+                        positions_moved += 2;
+                    } else if *next_waypoint == 'y' {
+                        positions_moved += 3;
+                    } else if *next_waypoint == 'g' {
+                        positions_moved += 4;
+                    } else if *next_waypoint == 'b' {
+                        positions_moved += 5;
+                    } else if *next_waypoint == 'v' {
+                        positions_moved += 6;
+                    }
+                    *next_waypoint
+                }
+                _ => {
+                    println!("Unknown current position!");
+                    *next_waypoint
+                }
+            };
 
-            println!("{count}");
-
-            hits.push((count_id.clone(), count));
+            current_position = x;
         }
 
-        hits.sort_by(|a, b| b.1.cmp(&a.1));
-
-        let x = hits.iter().rev().nth(0).unwrap().0;
-        let y = hits.iter().rev().nth(1).unwrap().0;
-        let z = hits.iter().rev().nth(2).unwrap().0;
-
-        (x, y, z)
+        positions_moved
     }
 
     fn read_lines<P>(&self, filename: P) -> io::Result<io::Lines<io::BufReader<File>>>
